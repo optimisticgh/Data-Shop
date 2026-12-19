@@ -1,0 +1,22 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Bundle Shop</title>
+<style>body{font-family:system-ui;margin:0;background:#f6f7fb}main{max-width:520px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0}button{background:#111;color:#fff;border:0;padding:14px;border-radius:12px;width:100%;font-size:16px}
+select,input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}</style>
+<main><h1>Buy Data Bundle</h1><p>Pay with MoMo, data delivers automatically.</p>
+<div class="card">
+<label>Network</label><select id="network"><option value="mtn">MTN</option><option value="telecel">Telecel</option><option value="airteltigo">AirtelTigo</option></select>
+<label>Bundle</label><select id="capacity"></select>
+<label>Number to receive data</label><input id="msisdn" placeholder="0241234567" inputmode="numeric">
+<label>Your name</label><input id="name" placeholder="Name">
+<button onclick="buy()">Pay Now</button><p id="msg"></p></div></main>
+<script>
+let PRICES={};
+async function load(){PRICES=await(await fetch('/api/prices')).json();fill()}
+function fill(){let n=network.value;capacity.innerHTML=Object.entries(PRICES[n]||{}).map(([gb,p])=>`<option value="${gb}">${gb}GB - GH₵${p.toFixed(2)}</option>`).join('')}
+network.onchange=fill;load();
+async function buy(){msg.textContent='Opening payment...';
+ let r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({network:network.value,capacity:Number(capacity.value),msisdn:msisdn.value.trim(),name:name.value})});
+ let j=await r.json(); if(j.authorization_url) location.href=j.authorization_url; else msg.textContent=j.error||'Error';}
+</script>
